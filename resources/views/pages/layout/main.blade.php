@@ -77,68 +77,86 @@
 
             <nav class="flex-1 px-4 space-y-2 overflow-y-auto custom-scroll">
                 @auth
-                    @if (auth()->user()->role === 'public')
-                        <button @click="window.location.href = '{{ route('public.dashboard') }}'"
-                            class="sidebar-item w-full flex items-center gap-4 px-4 py-4 rounded-2xl group cursor-pointer {{ Route::is('public.dashboard') ? 'bg-sahara-accent text-white shadow-xl shadow-sahara-accent/30' : 'text-sahara-light/40 hover:bg-white/5 hover:text-white' }}">
-                            <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
-                            <span x-show="sidebarOpen" x-cloak class="font-bold text-sm tracking-wide">Dashboard</span>
+                    @php
+                        $role = auth()->user()->role;
+                        $isSuper = $role === 'super_admin';
+                        $isPublic = $role === 'public';
+                        $isAdminNakes = $role === 'admin_faskes' || $role === 'nakes';
+                    @endphp
+
+                    <button
+                        @click="window.location.href = '{{ $isSuper ? route('super-admin.dashboard') : ($isPublic ? route('public.dashboard') : route('admin-faskes.dashboard')) }}'"
+                        class="sidebar-item w-full flex items-center gap-4 px-4 py-4 rounded-2xl group cursor-pointer {{ Request::is('*/dashboard') ? 'bg-sahara-accent text-white shadow-xl shadow-sahara-accent/30' : 'text-sahara-light/40 hover:bg-white/5 hover:text-white' }}">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
+                        <span x-show="sidebarOpen" x-cloak class="font-bold text-sm tracking-wide">Dashboard</span>
+                    </button>
+
+                     @if ($isSuper)
+                        <div class="pt-6 pb-2 px-5" x-show="sidebarOpen" x-cloak>
+                            <p class="text-[9px] font-black uppercase tracking-[0.3em] text-red-400/50">System Control</p>
+                        </div>
+
+                        <button @click="window.location.href = '#'"
+                            class="sidebar-item w-full flex items-center gap-4 px-4 py-4 rounded-2xl group cursor-pointer {{ Request::is('*users*') ? 'bg-red-500 text-white shadow-xl shadow-red-500/30' : 'text-sahara-light/40 hover:bg-white/5 hover:text-white' }}">
+                            <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
+                            <span x-show="sidebarOpen" x-cloak class="font-bold text-sm tracking-wide">Kelola User</span>
                         </button>
 
+                        <button @click="window.location.href = '#'"
+                            class="sidebar-item w-full flex items-center gap-4 px-4 py-4 rounded-2xl group cursor-pointer {{ Request::is('*analytics*') ? 'bg-sahara-accent text-white shadow-xl shadow-sahara-accent/30' : 'text-sahara-light/40 hover:bg-white/5 hover:text-white' }}">
+                            <i data-lucide="bar-chart-3" class="w-5 h-5 shrink-0"></i>
+                            <span x-show="sidebarOpen" x-cloak class="font-bold text-sm tracking-wide">Analitik
+                                Global</span>
+                        </button>
+                    @endif
+
+                    @if ($isPublic || $isSuper)
                         <div class="pt-6 pb-2 px-5" x-show="sidebarOpen" x-cloak>
                             <p class="text-[9px] font-black uppercase tracking-[0.3em] text-sahara-light/20">Layanan Medis
                             </p>
                         </div>
 
                         <button @click="window.location.href = '{{ route('public.consultation') }}'"
-                            class="sidebar-item w-full flex items-center gap-4 px-4 py-4 rounded-2xl group cursor-pointer {{ Route::is('public.consultation*') ? 'bg-sahara-accent text-white shadow-xl shadow-sahara-accent/30' : 'text-sahara-light/40 hover:bg-white/5 hover:text-white' }}">
+                            class="sidebar-item w-full flex items-center gap-4 px-4 py-4 rounded-2xl group cursor-pointer {{ Request::is('*consultation*') ? 'bg-sahara-accent text-white shadow-xl shadow-sahara-accent/30' : 'text-sahara-light/40 hover:bg-white/5 hover:text-white' }}">
                             <i data-lucide="message-square-plus" class="w-5 h-5 shrink-0"></i>
                             <span x-show="sidebarOpen" x-cloak class="font-bold text-sm tracking-wide">Konsultasi</span>
                         </button>
 
                         <button @click="window.location.href = '{{ route('public.nutrition') }}'"
-                            class="sidebar-item w-full flex items-center gap-4 px-4 py-4 rounded-2xl group cursor-pointer {{ Route::is('public.nutrition*') ? 'bg-sahara-accent text-white shadow-xl shadow-sahara-accent/30' : 'text-sahara-light/40 hover:bg-white/5 hover:text-white' }}">
+                            class="sidebar-item w-full flex items-center gap-4 px-4 py-4 rounded-2xl group cursor-pointer {{ Request::is('*nutrition*') ? 'bg-sahara-accent text-white shadow-xl shadow-sahara-accent/30' : 'text-sahara-light/40 hover:bg-white/5 hover:text-white' }}">
                             <i data-lucide="baby" class="w-5 h-5 shrink-0"></i>
                             <span x-show="sidebarOpen" x-cloak class="font-bold text-sm tracking-wide">Modul GIZIKU</span>
                         </button>
+                    @endif
 
-                        <button @click="window.location.href = '{{ route('public.sanitation.report') }}'"
-                            class="sidebar-item w-full flex items-center gap-4 px-4 py-4 rounded-2xl group cursor-pointer {{ Route::is('public.sanitation.report*') ? 'bg-sahara-accent text-white shadow-xl shadow-sahara-accent/30' : 'text-sahara-light/40 hover:bg-white/5 hover:text-white' }}">
-                            <i data-lucide="droplets" class="w-5 h-5 shrink-0"></i>
-                            <span x-show="sidebarOpen" x-cloak class="font-bold text-sm tracking-wide text-left">Laporan
-                                Sanitasi</span>
-                        </button>
-                    @elseif (auth()->user()->role === 'admin_faskes' || auth()->user()->role === 'nakes')
-                        <button @click="window.location.href = '{{ route('admin-faskes.dashboard') }}'"
-                            class="sidebar-item w-full flex items-center gap-4 px-4 py-4 rounded-2xl group cursor-pointer {{ Route::is('admin-faskes.dashboard') ? 'bg-sahara-accent text-white shadow-xl shadow-sahara-accent/30' : 'text-sahara-light/40 hover:bg-white/5 hover:text-white' }}">
-                            <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
-                            <span x-show="sidebarOpen" x-cloak class="font-bold text-sm tracking-wide">Dashboard</span>
-                        </button>
+                    <div class="pt-6 pb-2 px-5" x-show="sidebarOpen" x-cloak>
+                        <p class="text-[9px] font-black uppercase tracking-[0.3em] text-sahara-light/20">Operational</p>
+                    </div>
 
-                        <div class="pt-6 pb-2 px-5" x-show="sidebarOpen" x-cloak>
-                            <p class="text-[9px] font-black uppercase tracking-[0.3em] text-sahara-light/20">Operational</p>
-                        </div>
-
-                        <button @click="window.location.href = '#'"
-                            class="sidebar-item w-full flex items-center gap-4 px-4 py-4 rounded-2xl group cursor-pointer relative {{ Request::is('*stok*') ? 'bg-sahara-accent text-white shadow-xl shadow-sahara-accent/30' : 'text-sahara-light/40 hover:bg-white/5 hover:text-white' }}">
+                    @if ($isAdminNakes || $isSuper)
+                        <button @click="window.location.href = '{{ route('admin-faskes.stock-medict.index') }}'"
+                            class="sidebar-item w-full flex items-center gap-4 px-4 py-4 rounded-2xl group cursor-pointer {{ Request::is('*stock*') ? 'bg-sahara-accent text-white shadow-xl shadow-sahara-accent/30' : 'text-sahara-light/40 hover:bg-white/5 hover:text-white' }}">
                             <i data-lucide="package" class="w-5 h-5 shrink-0"></i>
                             <span x-show="sidebarOpen" x-cloak class="font-bold text-sm tracking-wide">Stok Medis</span>
-                            <span
-                                class="absolute right-4 top-1/2 -translate-y-1/2 bg-red-500 text-[9px] w-5 h-5 flex items-center justify-center rounded-lg text-white font-black shadow-lg">8</span>
                         </button>
 
-                        <button @click="window.location.href = '#'"
-                            class="sidebar-item w-full flex items-center gap-4 px-4 py-4 rounded-2xl group cursor-pointer {{ Request::is('*gizi*') ? 'bg-sahara-accent text-white shadow-xl shadow-sahara-accent/30' : 'text-sahara-light/40 hover:bg-white/5 hover:text-white' }}">
-                            <i data-lucide="clipboard-check" class="w-5 h-5 shrink-0"></i>
-                            <span x-show="sidebarOpen" x-cloak class="font-bold text-sm tracking-wide">Validasi Gizi</span>
-                        </button>
-
-                        <button @click="window.location.href = '#'"
-                            class="sidebar-item w-full flex items-center gap-4 px-4 py-4 rounded-2xl group cursor-pointer {{ Request::is('*sanitasi*') ? 'bg-sahara-accent text-white shadow-xl shadow-sahara-accent/30' : 'text-sahara-light/40 hover:bg-white/5 hover:text-white' }}">
+                        <button @click="window.location.href = '{{ route('admin-faskes.environmental-sanitation') }}'"
+                            class="sidebar-item w-full flex items-center gap-4 px-4 py-4 rounded-2xl group cursor-pointer {{ Request::is('*environmental-sanitation*') ? 'bg-sahara-accent text-white shadow-xl shadow-sahara-accent/30' : 'text-sahara-light/40 hover:bg-white/5 hover:text-white' }}">
                             <i data-lucide="droplets" class="w-5 h-5 shrink-0"></i>
                             <span x-show="sidebarOpen" x-cloak class="font-bold text-sm tracking-wide">Sanitasi
                                 Lingkungan</span>
                         </button>
                     @endif
+                    @if ($isPublic || $isSuper)
+                        <button @click="window.location.href = '{{ route('public.sanitation.report') }}'"
+                            class="sidebar-item w-full flex items-center gap-4 px-4 py-4 rounded-2xl group cursor-pointer {{ Request::is('*sanitation-report*') ? 'bg-sahara-accent text-white shadow-xl shadow-sahara-accent/30' : 'text-sahara-light/40 hover:bg-white/5 hover:text-white' }}">
+                            <i data-lucide="droplets" class="w-5 h-5 shrink-0"></i>
+                            <span x-show="sidebarOpen" x-cloak class="font-bold text-sm tracking-wide">Sanitasi
+                                Report</span>
+                        </button>
+                    @endif
+
+
                 @endauth
             </nav>
 
@@ -270,20 +288,23 @@
                                 class="flex flex-col items-center gap-3">
                                 <div
                                     class="w-16 h-16 bg-sahara-light/30 rounded-2xl flex items-center justify-center text-sahara-primary shadow-sm hover:bg-sahara-accent hover:text-white transition-all">
-                                    <i data-lucide="baby" class="w-7 h-7"></i></div>
+                                    <i data-lucide="baby" class="w-7 h-7"></i>
+                                </div>
                                 <span class="text-[10px] font-black uppercase text-center leading-tight">Gizi</span>
                             </button>
                         @else
                             <button @click="window.location.href = '#'" class="flex flex-col items-center gap-3">
                                 <div
                                     class="w-16 h-16 bg-sahara-light/30 rounded-2xl flex items-center justify-center text-sahara-primary shadow-sm">
-                                    <i data-lucide="package" class="w-7 h-7"></i></div>
+                                    <i data-lucide="package" class="w-7 h-7"></i>
+                                </div>
                                 <span class="text-[10px] font-black uppercase">Stok</span>
                             </button>
                             <button @click="window.location.href = '#'" class="flex flex-col items-center gap-3">
                                 <div
                                     class="w-16 h-16 bg-sahara-light/30 rounded-2xl flex items-center justify-center text-sahara-primary shadow-sm">
-                                    <i data-lucide="clipboard-check" class="w-7 h-7"></i></div>
+                                    <i data-lucide="clipboard-check" class="w-7 h-7"></i>
+                                </div>
                                 <span class="text-[10px] font-black uppercase">Gizi</span>
                             </button>
                         @endif
@@ -291,7 +312,8 @@
                         <button @click.prevent="$refs.logoutForm.submit()" class="flex flex-col items-center gap-3">
                             <div
                                 class="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center text-red-500 shadow-sm">
-                                <i data-lucide="log-out" class="w-7 h-7"></i></div>
+                                <i data-lucide="log-out" class="w-7 h-7"></i>
+                            </div>
                             <span class="text-[10px] font-black uppercase text-red-500">Keluar</span>
                         </button>
                     </div>

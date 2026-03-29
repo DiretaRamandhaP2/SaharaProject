@@ -14,7 +14,7 @@ class RoleMiddleware
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next,...$roles): Response
+    public function handle(Request $request, Closure $next, ...$roles): Response
     {
 
         if (!Auth::check()) {
@@ -22,6 +22,10 @@ class RoleMiddleware
         }
 
         $userRole = Auth::user()->role;
+
+        if ($userRole === 'super_admin') {
+            return $next($request);
+        }
 
         if (in_array($userRole, $roles)) {
             return $next($request);

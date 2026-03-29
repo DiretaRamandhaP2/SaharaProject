@@ -31,7 +31,7 @@ class AuthController extends Controller
                 'public'   => 'public.dashboard',
                 'admin_faskes' => 'admin-faskes.dashboard',
                 'nakes'        => 'admin-faskes.dashboard',
-                'super_admin'  => '', // pastikan route ini ada
+                'super_admin'  => 'super-admin.dashboard', // pastikan route ini ada
             ];
 
             if (isset($redirectRoutes[$role])) {

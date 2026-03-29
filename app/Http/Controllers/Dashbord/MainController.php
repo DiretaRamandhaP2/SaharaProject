@@ -16,4 +16,8 @@ class MainController extends Controller
     {
         return view('pages.admin-faskes.dashboard');
     }
+
+    public function superAdminDashboard(){
+        return view('pages.super-admin.dashboard');
+    }
 }
